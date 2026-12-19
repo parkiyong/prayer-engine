@@ -6,10 +6,10 @@ Aplikasi Android jadwal sholat, adzan, dan kiblat yang tepercaya (dimulai dari 3
 
 ## Peta Dokumen & Artefak
 
-* `CLAUDE.md` & `AGENTS.md` — kontrak kerja agen & guardrail proyek
+* `AGENTS.md` — kontrak kerja agen, aturan sesi, & guardrail proyek (menggabungkan `CLAUDE.md`)
 * `docs/HANDOVER.md` — peta dokumen, keputusan, batas wewenang, dan urutan tugas
 * `docs/PRD.md` — otoritas produk saat ini (PRD 2.1)
-* `docs/ARCHITECTURE.md` & `docs/ROADMAP.md` — arsitektur dan peta jalan (usulan penyelarasan terhadap PRD 2.1 ada di `docs/PATCH-PROPOSALS.md`, belum diterapkan)
+* `docs/ARCHITECTURE.md` & `docs/ROADMAP.md` — arsitektur dan peta jalan (telah diselaraskan terhadap PRD 2.1; catatan tambalan di `docs/PATCH-PROPOSALS.md`)
 * `docs/adr/` — Architecture Decision Records (`0001`–`0007`; belum ada yang *Accepted*)
 * `docs/stage-0/` — bahan dukungan penemuan pasar (panduan wawancara, lembar kode ulasan, templat teardown, templat korpus fixture)
 * `spikes/billing-manifest/` — **Spike B** (sekali pakai): audit *merged manifest* & dependensi Play Billing `9.2.1` + daftar periksa uji fisik (`REPORT.md`, `TEST-CHECKLIST.md`)

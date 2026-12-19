@@ -1,13 +1,28 @@
 # AGENTS.md — Workspace Contract untuk Antigravity
 
-File ini mengatur perilaku agen pengembang di repo ini. Sebelum menulis atau mengubah kode, baca:
+File ini mengatur perilaku agen pengembang di repo ini (menggabungkan dan menggantikan `CLAUDE.md`). Sebelum menulis atau mengubah kode, baca berurutan:
 
-* `docs/PRD.md`
+* `docs/HANDOVER.md`
+* `docs/PRD.md` (versi 2.1 — otoritas produk saat ini)
 * `docs/ARCHITECTURE.md`
 * `docs/ROADMAP.md`
 * ADR yang relevan di `docs/adr/` (hanya yang berstatus **Accepted** yang mengikat)
 
-**Urutan otoritas bila dokumen bertentangan:** guardrail di file ini > ADR *Accepted* > `docs/PRD.md` > `docs/ARCHITECTURE.md` > `docs/ROADMAP.md`. Jika menemukan pertentangan, **berhenti dan laporkan**; jangan memilih sendiri.
+**Urutan otoritas bila dokumen bertentangan:** Aturan Sesi (§0) & guardrail di file ini > ADR *Accepted* > `docs/PRD.md` > `docs/ARCHITECTURE.md` > `docs/ROADMAP.md`. Jika menemukan pertentangan, **berhenti dan laporkan**; jangan memilih sendiri.
+
+---
+
+## 0. Aturan Sesi & Prioritas Tertinggi (Override dari `CLAUDE.md`)
+
+Aturan di bagian ini **berlaku di atas seluruh isi lain di `AGENTS.md`** apabila terjadi pertentangan atau ada bagian dokumen yang tertinggal:
+
+1. **Baca dulu `docs/HANDOVER.md`.** Berkas itu memuat peta dokumen, keputusan, batas wewenang, dan daftar pertentangan yang diketahui.
+2. **Otoritas produk adalah `docs/PRD.md` (versi 2.1).** Jika ada bagian `AGENTS.md`, `docs/ARCHITECTURE.md`, atau `docs/ROADMAP.md` yang tertinggal terhadapnya, laporkan pertentangan; jangan memilih sendiri.
+3. **Jangan menyatakan hasil uji perangkat/OEM lulus.** Hasil diisi manusia.
+4. **Jangan memutuskan ADR** dan jangan menambah izin Android, komponen manifest, atau dependensi produksi tanpa persetujuan.
+5. **Kode produksi tidak dimulai sebelum G0 dinyatakan lulus** oleh pemilik produk. Spike hanya di `spikes/` dan sekali pakai.
+6. **Honesty:** laporkan hanya yang teramati; tandai jelas yang diverifikasi, yang dugaan, dan yang butuh manusia.
+7. **Bahasa Indonesia** untuk percakapan dan dokumen. Kritis dan jujur lebih penting daripada menyenangkan.
 
 ---
 
