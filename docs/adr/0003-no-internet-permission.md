@@ -5,7 +5,7 @@
 | **Status** | **Pending** (sebelumnya Proposed; diturunkan karena keputusan monetisasi paywall) |
 | **Tanggal** | 2026-12-18 |
 | **Pemutus** | Pemilik produk (manusia) |
-| **Terkait** | PRD FR-4, §5 (M1), §7, §8; Arsitektur §4; AGENTS G1, G2, G4; ADR-0005 |
+| **Terkait** | PRD M7, §5.1, §9.4, §10.4, §14; Arsitektur §4; AGENTS G1, G2, G4; ADR-0005 |
 
 ## Konteks
 

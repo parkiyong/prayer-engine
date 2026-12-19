@@ -5,11 +5,11 @@
 | **Status** | **Pending** (diputuskan setelah Phase 0 spike) |
 | **Tanggal** | 2026-12-18 |
 | **Pemutus** | Pemilik produk (manusia) |
-| **Terkait** | PRD FR-2, FR-3, §10.2; Arsitektur §6; Roadmap Phase 0 dan 4; AGENTS §3 butir 4 |
+| **Terkait** | PRD M3, M4, §10.3, §12; Arsitektur §6; Roadmap Phase 0 dan 4; AGENTS §3 butir 4 |
 
 ## Konteks
 
-Adzan yang tidak meleset adalah inti produk. Strategi penjadwalan Android menentukan keandalan, izin yang harus diminta, dan apakah aplikasi bisa dipublikasikan di Play.
+Keandalan adzan yang terukur dan transparan adalah inti produk. Strategi penjadwalan Android menentukan keandalan, izin yang harus diminta, dan apakah aplikasi bisa dipublikasikan di Play.
 
 Fakta platform yang diketahui (verifikasi ulang terhadap dokumentasi Android dan kebijakan Play terbaru saat spike):
 
@@ -55,7 +55,7 @@ Hipotesis kerja (untuk dipatahkan atau dikuatkan data, **bukan keputusan**): V2 
 4. Pola penjadwalan: jendela ke depan, titik rekonsiliasi (boot, perubahan waktu/zona, perubahan status izin, aplikasi dibuka).
 5. Atribut audio: penggunaan stream (alarm vs media vs notifikasi), perilaku pada mode senyap dan DND, perilaku volume, *Audio Focus*.
 6. Tipe `ForegroundService` dan aturan pemulaian dari setiap pemicu.
-7. Penanganan *force-stop*: deteksi saat dibuka berikutnya dan pencatatan `MISSED_OEM`.
+7. Penanganan *force-stop*: deteksi saat dibuka berikutnya dan pencatatan `UNKNOWN_AFTER_OS_RESTRICTION`.
 
 ## Konsekuensi
 
@@ -63,7 +63,7 @@ Ditentukan setelah keputusan. Catatan pasti: strategi ini menentukan isi layar d
 
 ## Cara memverifikasi
 
-* Gerbang GO/NO-GO Phase 0 di `ROADMAP.md`: ≥ 99% keandalan dalam soak 7 hari pada ≥ 3 perangkat OEM agresif, pemulaian audio dari alarm berfungsi, *force-stop* terverifikasi, strategi diterima Play Console.
+* Gerbang G0 di `ROADMAP.md` & `PRD.md` §12: memenuhi gerbang publik **≥ 98%** (penerimaan pemicu dan awal pemutaran audio terpisah) pada matriks perangkat yang dinyatakan serta target internal **≥ 99,5%** pada soak lab (tetapkan definisi toleransi keterlambatan secara eksplisit pada hasil spike); pemulaian audio dari alarm berfungsi di Android 14/15+; *force-stop* terverifikasi; strategi diterima Play Console.
 * Keputusan didasarkan pada log selisih alarm dan matriks skenario uji (Roadmap Phase 0), diarsipkan di `docs/oem-matrix/`.
 
 ## Pemicu tinjau ulang

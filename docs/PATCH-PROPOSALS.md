@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | **Usulan (BELUM DITERAPKAN)** — menunggu persetujuan pemilik produk |
+| **Status** | **Diterapkan (2026-12-19)** — disetujui pemilik produk ("Terapkan tambalan") |
 | **Tanggal** | 2026-12-19 |
 | **Acuan otoritas** | `docs/PRD.md` (versi 2.1), `docs/HANDOVER.md` §6, `CLAUDE.md` |
-| **Aturan** | Tidak ada berkas lama yang diubah secara langsung dalam T1. Setiap tambalan di bawah hanya boleh diterapkan setelah pemilik produk menyetujui (bisa per butir atau sekaligus). |
+| **Aturan** | Seluruh usulan `P1`–`P20` telah diterapkan ke `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, dan `docs/adr/`. Status ADR tetap *Proposed*/*Pending* sampai diputuskan manusia. |
 
 ---
 

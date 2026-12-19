@@ -1,45 +1,40 @@
 # ARCHITECTURE.md
 
-Dokumen ini adalah *source of truth* arsitektur untuk **Verified Zero-Telemetry Prayer & Qibla Engine** (MVP, Android-first, KMP untuk core). Semua perubahan kode, oleh manusia maupun *coding agent*, wajib mematuhi batas modul dan gerbang verifikasi di bawah ini.
+Dokumen ini adalah acuan arsitektur untuk **Trusted Prayer Companion** (repo: `prayer-engine`; MVP, Android-first, native Kotlin + Jetpack Compose sesuai usulan `ADR-0006`). Semua perubahan kode, oleh manusia maupun *coding agent*, wajib mematuhi batas modul dan gerbang verifikasi di bawah ini.
 
-Status keputusan yang belum final ditandai **[PENDING ADR-xxx]** dan tidak boleh diasumsikan oleh agen (lihat §10).
+Status keputusan yang belum final ditandai **[PENDING ADR-xxxx]** dan tidak boleh diasumsikan oleh agen (lihat §10).
 
 ---
 
 ## 1. Prinsip Non-Negotiable
 
-1. **Privasi yang terverifikasi dalam 1 detik.** Aplikasi tidak mendeklarasikan izin `INTERNET`. Klaim ini bisa dilihat siapa pun di halaman izin Play Store tanpa membaca kode.
+1. **Privasi yang dapat diperiksa.** Alur sholat inti beroperasi dengan **nol lalu lintas eksternal** (dibuktikan *packet capture* dan inspeksi *merged manifest*). Klaim tingkat izin `INTERNET` bergantung pada `ADR-0003`.
 2. **Adzan adalah produknya.** Keandalan alarm dan audio lintas *skin* Android diprioritaskan di atas semua fitur lain. Risiko terbesar dikerjakan lebih dulu (Phase 0 spike), bukan terakhir.
-3. **Hitung, jangan simpan.** Jadwal sholat, kiblat, dan konversi Hijriah dihitung deterministik oleh `core:domain`. Penyimpanan hanya untuk pengaturan, status, dan log alarm (ADR-001).
-4. **Deterministic Core.** Seluruh logika astronomi, kalender, dan validasi *checksum* hidup di `commonMain` tanpa dependensi `android.*`, dengan jam dan zona waktu yang diinjeksi.
+3. **Hitung, jangan simpan cache rumus.** Jadwal sholat hasil rumus, kiblat, dan konversi Hijriah dihitung deterministik oleh domain (`prayer-domain`). Penyimpanan lokal hanya untuk pengaturan, status, log alarm (`ADR-0001`), serta paket data jadwal resmi/masjid bertanda tangan (`ADR-0007`).
+4. **Deterministic Domain.** Seluruh logika astronomi, kalender, dan semantik sumber hidup di modul Pure Kotlin (`prayer-domain`) tanpa dependensi `android.*`, dengan jam dan zona waktu yang diinjeksi.
 5. **Verifiable by Construction.** Build dapat direproduksi, dependensi dikunci, dan setiap rilis disertai SBOM dan *checksum*.
 6. **Tidak ada telemetri tersembunyi, tidak ada kebutaan total.** Pengembang belajar dari data yang **diekspor sendiri oleh pengguna** (§8), bukan dari pengiriman otomatis.
 
 ---
 
-## 2. Topologi Modul Gradle
+## 2. Topologi Modul Gradle (Usulan Minimal `ADR-0006`)
+
+Tidak ada modul kosong prematur. Struktur awal pasca-G0 dimulai dari batas minimal berikut dan hanya dipecah ketika kode nyata membutuhkannya:
 
 ```text
 prayer-engine/
-├── build-logic/                # Convention plugins, verify* tasks, SBOM & SHA-256 generator
-├── core/
-│   ├── contracts/              # Model data, interface platform, error types (Pure Kotlin)
-│   ├── domain/                 # Waktu sholat, kiblat, WMM, kalender Hijriah (Pure Kotlin)
-│   ├── storage/                # SQLDelight: pengaturan, status & log alarm, snapshot pengguna
-│   └── verification/           # Validator SHA-256 / tanda tangan untuk aset & data impor (Pure Kotlin)
-├── feature/
-│   ├── prayer-schedule/        # State jadwal harian, preset lokasi, imsak/sahur
-│   ├── qibla/                  # State kompas & indikator kalibrasi
-│   ├── quran-reader/           # [PENDING ADR-004] Indeks mushaf lokal & bookmark
-│   └── oem-diagnostics/        # Evaluasi izin, battery optimization, panduan per-vendor
-├── platform/
-│   ├── alarm-android/          # androidMain only: penjadwalan alarm, ForegroundService, AudioFocus
-│   └── system-android/         # androidMain only: lokasi kasar, sensor, deep link pengaturan, SAF
-├── app-android/                # UI Compose, DI wiring, widget, Data Safety manifest
+├── prayer-domain/              # Pure Kotlin (JVM): model, semantik sumber, kalkulasi sholat, kiblat/WMM, Hijriah
+├── app/                        # Android + Jetpack Compose:
+│   ├── ui/                     #   Layar (Jadwal, Kiblat, Diagnostik OEM, Trust Center), widget, onboarding
+│   ├── data/                   #   Penyimpanan lokal (Settings, AlarmState, AlarmLog, UserSnapshot) & paket bertanda tangan
+│   ├── verification/           #   Validasi SHA-256 & tanda tangan paket/aset
+│   └── platform/               #   AlarmManager, ForegroundService, AudioFocus, lokasi kasar, sensor, SAF
+├── build-logic/                # (Opsional jika perlu plugin terpisah) tugas verify*, SBOM & SHA-256 generator
 └── docs/
-    ├── PRD.md  ARCHITECTURE.md  ROADMAP.md
-    ├── adr/                    # Architecture Decision Records
+    ├── PRD.md  ARCHITECTURE.md  ROADMAP.md  PATCH-PROPOSALS.md
+    ├── adr/                    # Architecture Decision Records (0001..0007)
     ├── oem-matrix/             # Hasil uji per perangkat/OEM (diisi manusia)
+    ├── stage-0/                # Bahan penemuan Stage 0
     ├── SOURCES.md              # Sumber data, konten, lisensi, checksum
     └── DEPENDENCIES.md         # Alasan setiap dependensi
 ```
@@ -52,27 +47,21 @@ Panah berarti "boleh bergantung pada". Apa pun yang tidak tercantum **dilarang**
 
 | Modul | Boleh bergantung pada | Kendala |
 |---|---|---|
-| `core:contracts` | (tidak ada) | Pure Kotlin, tanpa `android.*`/`androidx.*` |
-| `core:domain` | `core:contracts` | Pure Kotlin; WMM diimplementasikan sendiri |
-| `core:verification` | `core:contracts` | Pure Kotlin |
-| `core:storage` | `core:contracts` | SQLDelight; tanpa jaringan |
-| `feature/*` | `core:contracts`, `core:domain`, `core:storage`, `core:verification` | **Tidak** boleh mengimpor `platform/*` |
-| `platform/*` | `core:contracts` (+ `core:storage` bila perlu) | `androidMain` saja; mengimplementasikan antarmuka di `contracts` |
-| `app-android` | semua modul | Satu-satunya tempat DI wiring dan UI |
+| `prayer-domain` | (tidak ada dependensi Android) | Pure Kotlin (JVM), tanpa `android.*`/`androidx.*`; WMM diimplementasikan sendiri |
+| `app` | `prayer-domain` | Satu-satunya modul Android; memisahkan lapisan `ui`, `data`, `verification`, dan `platform` secara disiplin |
 
-Larangan lintas modul yang berlaku semua: **tidak ada modul yang boleh memakai API jaringan**. Tidak ada pengecualian tanpa ADR *Accepted*.
+Larangan lintas modul yang berlaku sampai `ADR-0003` diputuskan: **tidak ada modul produksi yang boleh memakai API jaringan**. Tidak ada pengecualian tanpa ADR *Accepted*.
 
 ---
 
 ## 4. Kebijakan Jaringan
 
-* `INTERNET` dan `ACCESS_NETWORK_STATE` **tidak** dideklarasikan di manifest mana pun (ADR-003).
-* Aset tambahan (audio adzan/murottal, data kalender Hijriah resmi) masuk lewat **impor berkas** (SAF atau intent berbagi dari peramban/berkas), lalu melewati `core:verification`:
+* Status deklarasi izin `INTERNET` dan jalur pembaruan paket data mengikuti keputusan **`ADR-0003`** (saat ini **Pending** Spike B).
+* Sampai `ADR-0003` diputuskan, `INTERNET` dan `ACCESS_NETWORK_STATE` tidak dideklarasikan di manifest produksi, dan aset tambahan (audio adzan/murottal, data kalender Hijriah resmi, paket jadwal) masuk lewat **impor berkas** (SAF atau intent berbagi dari peramban/berkas), lalu melewati verifikasi:
   1. cek SHA-256 terhadap manifest aset;
-  2. untuk data kalender: verifikasi tanda tangan dengan kunci publik yang tertanam di aplikasi;
+  2. untuk data kalender/jadwal resmi: verifikasi tanda tangan dengan kunci publik yang tertanam di aplikasi;
   3. tolak dan laporkan melalui status eksplisit bila gagal.
-* Distribusi aset dilakukan di luar aplikasi (mis. halaman rilis proyek). Aplikasi tidak pernah mengunduh sendiri.
-* Pembaruan data kalender Hijriah mengikuti rilis aplikasi atau impor berkas bertanda tangan.
+* Pembaruan data mengikuti rilis aplikasi, impor berkas bertanda tangan, atau jalur yang disetujui di `ADR-0003`/`ADR-0007`. Apa pun hasil `ADR-0003`, alur sholat inti wajib **nol lalu lintas eksternal**.
 
 ---
 
@@ -95,19 +84,20 @@ Ini modul paling berisiko. Rancangannya ditetapkan oleh hasil **Phase 0 spike** 
 * **Strategi izin penjadwalan [PENDING ADR-002]:** Pada Android 14+, `SCHEDULE_EXACT_ALARM` ditolak secara default untuk instalasi baru, dan `USE_EXACT_ALARM` dibatasi kebijakan Google Play. Kandidat: (a) `USE_EXACT_ALARM` dengan deklarasi use case di Play Console, (b) `SCHEDULE_EXACT_ALARM` yang diminta ke pengguna beserta degradasi anggun, (c) `setAlarmClock`. Keputusan diambil setelah menguji penerimaan Play Console dan perilaku di perangkat nyata.
 * **Pola penjadwalan:** jadwalkan alarm berikutnya (jendela kecil ke depan), hitung ulang dari `core:domain` saat setiap alarm berbunyi, saat boot, saat perubahan zona waktu/jam, saat status izin berubah, dan saat aplikasi dibuka. Rekonsiliasi memakai perhitungan baru, bukan baris cache.
 * **Audio:** `ForegroundService` dengan tipe sesuai pemutaran media, *Audio Focus*, dan strategi stream/DND yang diputuskan di ADR-002. Verifikasi di spike bahwa memulai layanan dari penerima alarm diizinkan di Android 14+ dan di versi terbaru.
-* **Fallback eksplisit:** berkas audio tidak valid → *fallback tone* + notifikasi persisten. Setiap pemicuan dicatat di log lokal dengan status `OK`, `FALLBACK_TONE`, atau `MISSED_OEM`.
+* **Fallback eksplisit:** berkas audio tidak valid → *fallback tone* + notifikasi persisten. Setiap tahap yang teramati dicatat di log lokal menggunakan model status bertahap `PRD.md` M3: `SCHEDULED`, `TRIGGER_RECEIVED`, `AUDIO_STARTED`, `AUDIO_FAILED`, `PERMISSION_BLOCKED`, dan `UNKNOWN_AFTER_OS_RESTRICTION`. Aplikasi tidak pernah melaporkan "adzan diputar" hanya karena `SCHEDULED`, dan status tidak diketahui tidak pernah dilabeli "sehat".
 * **Komponen manifest yang diizinkan:** receiver alarm, receiver boot/timezone/time-change, receiver perubahan status izin alarm, satu `ForegroundService`. Penambahan lain butuh keputusan manusia.
 
 ---
 
-## 7. Penyimpanan (`core:storage`, SQLDelight)
+## 7. Penyimpanan Lokal (`app/data`)
 
-Tabel (tanpa cache jadwal sholat):
+Tabel (tanpa cache hasil perhitungan rumus jadwal sholat):
 
-* `Settings` — lokasi terpilih, preset, mazhab, aturan lintang tinggi, offset, preferensi adzan.
+* `Settings` — lokasi terpilih, preset/sumber aktif, mazhab, aturan lintang tinggi, offset manual, preferensi adzan.
 * `AlarmState` — status penjadwalan terakhir dan alasan degradasi (`AlarmStatus`).
-* `AlarmLog` — riwayat pemicuan lokal (`OK`/`FALLBACK_TONE`/`MISSED_OEM`) dengan batas retensi.
-* `UserSnapshot` — bookmark dan preferensi untuk ekspor/impor berkas terenkripsi milik pengguna.
+* `AlarmLog` — riwayat tahap pemicuan lokal (`SCHEDULED`, `TRIGGER_RECEIVED`, `AUDIO_STARTED`, `AUDIO_FAILED`, `PERMISSION_BLOCKED`, `UNKNOWN_AFTER_OS_RESTRICTION`) dengan batas retensi.
+* `UserSnapshot` — pengaturan lokal untuk ekspor/impor berkas via SAF (tanpa enkripsi di MVP sesuai `PRD.md` M10; enkripsi ditunda pasca-MVP sesuai `ADR-0005`).
+* Paket jadwal resmi/masjid bertanda tangan (jika `ADR-0007` menggunakan data resmi tersimpan; bukan cache hasil rumus).
 
 Konfigurasi driver Android: `WAL`, `foreign_keys = ON`, `synchronous = NORMAL`. Migrasi skema wajib punya tes.
 
@@ -115,17 +105,17 @@ Konfigurasi driver Android: `WAL`, `foreign_keys = ON`, `synchronous = NORMAL`. 
 
 ## 8. Verifikasi, Kepercayaan, dan Pembelajaran Tanpa Telemetri
 
-**Gerbang otomatis (CI + DoD):** `verifyNoInternetPermission`, `verifyForbiddenDependencies`, `verifyModuleBoundaries`, `verifyNoNetworkApis`, `gradle/verification-metadata.xml`, SBOM, dan SHA-256 artefak rilis.
+**Gerbang otomatis (CI + DoD):** `verifyNoInternetPermission` *(atau kebijakan izin pengganti sesuai `ADR-0003`)*, `verifyForbiddenDependencies`, `verifyModuleBoundaries`, `verifyNoNetworkApis`, `gradle/verification-metadata.xml`, SBOM, dan SHA-256 artefak rilis.
 
 **Bukti publik yang dihasilkan tiap rilis:**
 * Build yang dapat direproduksi + instruksi verifikasi.
 * SBOM dan *checksum* artefak.
 * Hasil pemindaian *tracker* pihak ketiga (mis. Exodus Privacy) dan packet capture dari alur inti.
-* Layar "Diagnostik & Privasi" di aplikasi: izin yang diminta (tanpa jaringan), versi aset dan *checksum*, status alarm.
+* Layar "Diagnostik & Privasi" (Trust Center) di aplikasi: izin yang diminta, versi aset dan *checksum*, status alarm.
 
 **Pembelajaran tanpa telemetri otomatis:**
 * Pengguna dapat **mengekspor paket diagnostik** ke berkas lokal (model perangkat, versi OS, status izin, ringkasan `AlarmLog`, tanpa lokasi dan tanpa identitas), lalu mengirimkannya sendiri bila mau (surel atau *issue* publik).
-* Kontribusi ini memperkaya **`docs/oem-matrix/`**: matriks kompatibilitas OEM publik berisi perilaku per vendor/versi OS dan langkah perbaikan terverifikasi. Matriks ini juga menjadi sumber panduan di `feature/oem-diagnostics`.
+* Kontribusi ini memperkaya **`docs/oem-matrix/`**: matriks kompatibilitas OEM publik berisi perilaku per vendor/versi OS dan langkah perbaikan terverifikasi. Matriks ini juga menjadi sumber panduan di modul/paket diagnostik OEM.
 
 ---
 
@@ -133,9 +123,9 @@ Konfigurasi driver Android: `WAL`, `foreign_keys = ON`, `synchronous = NORMAL`. 
 
 Semua sumber data dan konten dicatat di `docs/SOURCES.md` dengan: asal, lisensi, versi, *checksum*, dan siapa yang meninjau.
 
-* **Teks Al-Qur'an:** hanya dari sumber berlisensi jelas dan dikunci dengan *checksum*; tidak diedit manual (AGENTS.md G6). **[PENDING ADR-004]**
+* **Teks Al-Qur'an:** hanya dari sumber berlisensi jelas dan dikunci dengan *checksum*; tidak diedit manual (`AGENTS.md` G6). **[PENDING ADR-0004]**
 * **Audio adzan/murottal:** hanya rekaman dengan lisensi yang terdokumentasi.
-* **Fixture jadwal:** dari jadwal resmi Kemenag RI dan JAKIM, beberapa kota per otoritas.
+* **Fixture jadwal:** dari jadwal resmi Kemenag RI (prioritas pilot) dan JAKIM, beberapa kota per otoritas (`ADR-0007`).
 
 ---
 
@@ -143,10 +133,12 @@ Semua sumber data dan konten dicatat di `docs/SOURCES.md` dengan: asal, lisensi,
 
 | ADR | Judul | Status |
 |---|---|---|
-| ADR-001 | Tidak ada cache jadwal sholat; hitung saat dibutuhkan | **Proposed** |
-| ADR-002 | Strategi izin *exact alarm*, stream audio, dan DND | **Pending** (hasil Phase 0 spike) |
-| ADR-003 | Tanpa izin `INTERNET`; impor aset via berkas | **Proposed** |
-| ADR-004 | Cakupan konten mushaf dan lisensi sumber | **Pending** |
-| ADR-005 | Model monetisasi (termasuk keputusan Play Billing) | **Pending** |
+| ADR-0001 | Tidak ada cache jadwal sholat; hitung saat dibutuhkan | **Proposed** |
+| ADR-0002 | Strategi izin *exact alarm*, stream audio, dan DND | **Pending** (hasil Phase 0 spike) |
+| ADR-0003 | Izin `INTERNET`, impor aset via berkas, dan kaitannya dengan paywall | **Pending** (Spike B) |
+| ADR-0004 | Cakupan konten mushaf dan lisensi sumber | **Pending** |
+| ADR-0005 | Model monetisasi (termasuk keputusan Play Billing) | **Pending** |
+| ADR-0006 | Strategi stack (native-first vs KMP) dan struktur modul awal minimal | **Proposed** |
+| ADR-0007 | Hierarki sumber data jadwal, presedensi, pelabelan, dan jalur akses resmi | **Pending** |
 
 Hanya manusia yang mengubah status ADR menjadi *Accepted*. Hingga itu terjadi, agen memperlakukan isi ADR sebagai usulan yang harus diikuti dalam rancangan, tetapi tidak sebagai dasar untuk menambah izin atau dependensi baru.

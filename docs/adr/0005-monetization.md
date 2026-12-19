@@ -5,7 +5,7 @@
 | **Status** | **Pending** (arah ditetapkan pemilik produk; mekanisme bergantung ADR-0003) |
 | **Tanggal** | 2026-12-18 |
 | **Pemutus** | Pemilik produk (manusia) |
-| **Terkait** | PRD §3, §5, §8; ADR-0003; ADR-0004; AGENTS G1, G2, G4 |
+| **Terkait** | PRD §3, §14; ADR-0003; ADR-0004; AGENTS G1, G2, G4 |
 
 ## Konteks
 

@@ -5,13 +5,13 @@
 | **Status** | Proposed |
 | **Tanggal** | 2026-12-18 |
 | **Pemutus** | Pemilik produk (manusia) |
-| **Terkait** | PRD FR-1, FR-2, §6.2; Arsitektur §1.3, §3, §7; AGENTS G7; menggantikan FR-2 pada PRD 1.0 |
+| **Terkait** | PRD M2, §9.4; Arsitektur §1.3, §3, §7; AGENTS G7; `ADR-0007` |
 
 ## Konteks
 
 PRD 1.0 mewajibkan cache SQLite berisi jadwal sholat 30 hari ke depan, lengkap dengan *pre-warm* satu transaksi, *eviction* (`today - 7`), dan isi ulang otomatis saat sisa kurang dari 14 hari.
 
-Waktu sholat adalah fungsi deterministik dari (koordinat, tanggal, zona waktu, preset, mazhab Asr, aturan lintang tinggi, offset). Mesin kalkulasinya hidup di `core:domain` (Pure Kotlin) dan sudah harus lulus tes deterministik. Biaya menghitung ulang satu bulan jadwal diperkirakan sangat kecil dibanding biaya ketidakkonsistenan data.
+Waktu sholat hasil rumus adalah fungsi deterministik dari (koordinat, tanggal, zona waktu, preset, mazhab Asr, aturan lintang tinggi, offset). Mesin kalkulasinya hidup di domain (`prayer-domain`, Pure Kotlin) dan sudah harus lulus tes deterministik. Biaya menghitung ulang satu bulan jadwal diperkirakan sangat kecil dibanding biaya ketidakkonsistenan data.
 
 Cache menambah: skema dan migrasi, logika *eviction* dan *refill*, kelas bug "cache basi" (mis. preset diganti tetapi baris lama tersisa), serta permukaan uji yang lebih besar. Kriteria "30 hari mode pesawat" sudah terpenuhi otomatis karena kalkulasi lokal.
 
@@ -25,9 +25,9 @@ Cache menambah: skema dan migrasi, logika *eviction* dan *refill*, kelas bug "ca
 
 ## Keputusan (usulan)
 
-Pilih **B**. `core:domain` menghitung jadwal langsung dari parameter. SQLite tidak menyimpan hasil jadwal. Tabel yang disimpan hanya `Settings`, `AlarmState`, `AlarmLog`, dan `UserSnapshot` (Arsitektur §7).
+Pilih **B**. Domain menghitung jadwal hasil rumus langsung dari parameter. SQLite tidak menyimpan cache hasil perhitungan rumus. Tabel yang disimpan hanya `Settings`, `AlarmState`, `AlarmLog`, dan `UserSnapshot` (Arsitektur §7).
 
-Pengecualian yang **bukan cache** dan tetap diperbolehkan: data statis yang dibundel atau diimpor (mis. tabel pemetaan zona JAKIM jika dibutuhkan, data kalender Hijriah resmi bertanda tangan). Data ini adalah masukan resmi, bukan hasil turunan.
+Pengecualian yang **bukan cache** dan tetap diperbolehkan: data masukan otoritatif yang dibundel atau diimpor secara resmi dan bertanda tangan (mis. **paket data jadwal resmi/masjid bertanda tangan** di `ADR-0007`, tabel pemetaan zona JAKIM jika dibutuhkan, dan data kalender Hijriah resmi bertanda tangan). Data ini adalah sumber data primer, bukan cache hasil turunan.
 
 Jika alarm perlu dijadwalkan ulang setelah reboot, jadwal dihitung ulang dari `Settings`, bukan dibaca dari cache.
 

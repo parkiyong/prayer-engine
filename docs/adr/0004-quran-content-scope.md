@@ -5,7 +5,7 @@
 | **Status** | **Pending** (bergantung pada lisensi dan tinjauan; MVP/1.0 tanpa mushaf) |
 | **Tanggal** | 2026-12-18 |
 | **Pemutus** | Pemilik produk (manusia) |
-| **Terkait** | PRD §6.2; Arsitektur §9; AGENTS G6; Roadmap "Setelah 1.0" |
+| **Terkait** | PRD §3.1 (Stage 2), §6 #6, §7.3, §14.1; Arsitektur §9; AGENTS G6; Roadmap "Setelah 1.0" |
 
 ## Konteks
 
@@ -41,7 +41,7 @@ Kandidat sumber yang perlu **dievaluasi** (bukan rekomendasi, lisensinya belum s
 * Modul `feature/quran-reader` ditandai **[PENDING]** di arsitektur dan tidak dikerjakan sebelum gerbang lulus.
 * Phase 3 tidak memuat modul indeks mushaf; `core:verification` tetap dibangun untuk aset audio dan data kalender.
 * Kesalahan pada konten sakral diperlakukan sebagai insiden kepercayaan, bukan bug biasa.
-* Penambahan teks suci memengaruhi ukuran APK dan klaim Data Safety (tidak ada, karena tanpa jaringan).
+* Penambahan teks suci memengaruhi ukuran APK dan klaim Data Safety (mengikuti kebijakan jaringan yang berlaku di `ADR-0003`).
 
 ## Cara memverifikasi
 
@@ -58,5 +58,5 @@ Kandidat sumber yang perlu **dievaluasi** (bukan rekomendasi, lisensinya belum s
 ## Pertanyaan terbuka
 
 * Siapa yang menjadi peninjau yang kompeten dan bagaimana dibiayai?
-* Apakah mushaf teks boleh berada di balik paywall menurut lisensi sumbernya? (Banyak lisensi melarang atau membatasi penggunaan komersial; periksa sebelum menempatkan di fitur premium.)
+* Sesuai `PRD.md` §14.1, **akses Quran dasar tidak boleh dipagari** setelah tersedia. Pertanyaan lisensi komersial hanya berlaku untuk fitur mushaf lanjutan/premium (jika ada di `ADR-0005`) atau jika aplikasi memiliki paywall umum di listing toko.
 * Format dan ukuran distribusi (dibundel di APK vs impor berkas).

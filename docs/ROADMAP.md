@@ -1,10 +1,10 @@
 # ROADMAP.md — Rencana Eksekusi MVP (Risiko Terbesar Lebih Dulu)
 
-Dokumen ini menerjemahkan `docs/PRD.md` (v2.0) dan `docs/ARCHITECTURE.md` ke urutan kerja. Berlaku bersama `AGENTS.md`.
+Dokumen ini menerjemahkan `docs/PRD.md` (**v2.1**) dan `docs/ARCHITECTURE.md` ke urutan kerja. Berlaku bersama `AGENTS.md`.
 
-**Prinsip urutan:** kerjakan lebih dulu hal yang paling mungkin membunuh proyek ini, bukan hal yang paling mudah. Risiko terbesar adalah **adzan tidak andal di OEM agresif** dan **kebijakan Play untuk izin alarm**. Maka Phase 0 adalah spike alarm, sebelum satu pun modul `core` ditulis.
+**Prinsip urutan:** kerjakan lebih dulu hal yang paling mungkin membunuh proyek ini, bukan hal yang paling mudah. Risiko terbesar adalah **adzan tidak andal di OEM agresif**, **kebijakan Play untuk izin alarm**, **akses sah sumber jadwal**, dan **kecocokan paywall dengan klaim privasi**. Maka **Stage 0** (penemuan pasar paralel + Spike A & Spike B) berjalan sebelum satu pun modul produksi ditulis.
 
-**Asumsi jadwal (sesuaikan):** satu pengembang, paruh waktu di luar pekerjaan utama. Durasi di bawah adalah **perkiraan kalender** dan bukan komitmen. Gerbang menentukan kelanjutan, bukan tanggal.
+**Asumsi jadwal (sesuaikan):** satu pengembang, paruh waktu di luar pekerjaan utama. Durasi di bawah adalah **perkiraan kalender** dan bukan komitmen. Gerbang menentukan kelanjutan, bukan tanggal (`PRD.md` §17).
 
 ---
 
@@ -12,27 +12,27 @@ Dokumen ini menerjemahkan `docs/PRD.md` (v2.0) dan `docs/ARCHITECTURE.md` ke uru
 
 | Fase | Fokus | Perkiraan | Gerbang keluar |
 |---|---|---|---|
-| **0** | Spike alarm di perangkat fisik + uji Play Console | 3 sampai 4 minggu | **GO/NO-GO** |
-| **1** | Bootstrap repo & gerbang kepercayaan | 1 sampai 2 minggu | Verifikasi otomatis lulus |
-| **2** | `core:contracts` + `core:domain` | 4 sampai 6 minggu | Fixture resmi + WMM lulus |
-| **3** | `core:storage` + `core:verification` | 2 sampai 3 minggu | Migrasi, impor aset, tanda tangan lulus |
-| **4** | `platform/*` + diagnostik OEM (versi produksi) | 4 sampai 6 minggu | Soak 14 hari ≥ 99,5% |
-| **5** | `app-android`: 4 layar + widget + Ramadan + onboarding | 4 sampai 6 minggu | Alpha tertutup siap |
-| **6** | Beta terbuka & matriks OEM publik | 6 sampai 8 minggu | Metrik beta tercapai |
-| **7** | Audit, build terverifikasi, rilis 1.0 | 4 sampai 6 minggu | Gerbang 1.0 PRD lulus |
+| **0 (Stage 0)** | Penemuan pasar (wawancara, ulasan, teardown, niat bayar) + Spike A alarm (fisik) + Spike B Play Billing + akses data resmi | 3 sampai 4 minggu | **Gerbang G0** (`PRD.md` §3.2) |
+| **1** | Bootstrap repo minimal (`ADR-0006`) & gerbang verifikasi otomatis | 1 minggu | Verifikasi otomatis lulus |
+| **2** | `prayer-domain` (jadwal berlabel sumber, kalkulasi, WMM, Hijriah) + korpus fixture pilot Indonesia | 4 sampai 6 minggu | Fixture pilot Indonesia + WMM lulus |
+| **3** | Penyimpanan lokal & verifikasi paket/aset bertanda tangan (`app/data`, `app/verification`) | 2 sampai 3 minggu | Migrasi, impor/ekspor SAF, tanda tangan lulus |
+| **4** | Lapisan platform alarm/lokasi/sensor & diagnostik OEM (versi produksi) | 4 sampai 6 minggu | Soak 14 hari (publik ≥ 98%, target internal ≥ 99,5%) |
+| **5** | UI Compose (`M1`–`M10`), widget, mode Ramadan dasar, onboarding (< 2 menit) | 4 sampai 6 minggu | Alpha tertutup Indonesia (3–5 wilayah) siap |
+| **6** | Beta terbuka Indonesia & matriks OEM publik | 6 sampai 8 minggu | Metrik beta & gerbang keandalan tercapai |
+| **7** | Audit, build terverifikasi, rilis 1.0 Indonesia (lalu ekspansi Malaysia ≥ 6 kota) | 4 sampai 6 minggu | Gerbang rilis `PRD.md` §12.2 & §22 lulus |
 
-Total perkiraan: **sekitar 7 sampai 10 bulan** dari awal Januari 2027, selaras dengan target 1.0 sekitar Q3 2027 di PRD. Jika durasi nyata melebihi ini, geser tanggal, bukan gerbang.
+Total perkiraan: mengikuti pencapaian gerbang (`PRD.md` §17: Stage 0 Des 2026–Feb 2027, Alpha Q2 2027, Beta Q3 2027, 1.0 publik Q3–Q4 2027, kampanye utama Ramadan 1449 akhir Jan 2028). Jika durasi nyata melebihi perkiraan, geser tanggal, bukan gerbang.
 
 ---
 
-## Jalur Paralel (berjalan di sepanjang fase)
+## Jalur Paralel Stage 0 dan Sepanjang Proyek
 
 | Jalur | Isi | Penanggung jawab |
 |---|---|---|
-| **A. Sumber & Lisensi** | Kumpulkan jadwal resmi untuk fixture; catat sumber, lisensi, versi, checksum di `docs/SOURCES.md`; periksa ketentuan penggunaan data resmi; riset sumber teks Al-Qur'an untuk ADR-004 (tidak masuk MVP) | Manusia |
-| **B. Laboratorium Perangkat** | Pengadaan dan pemeliharaan perangkat uji (lihat daftar di bawah); jadwal uji | Manusia |
-| **C. Komunitas & Distribusi** | Terbitkan hasil spike sebagai konten; rekrut penguji beta dari komunitas OEM; siapkan repo publik matriks OEM; hubungi institusi untuk dukungan | Manusia |
-| **D. Tata Kelola** | Tulis dan putuskan ADR-001 sampai ADR-005; lisensi `core`; nama produk | Manusia |
+| **A. Sumber & Lisensi** | Pengajuan akses resmi Kemenag SIHAT (lalu JAKIM e-Solat untuk tahap Malaysia); kumpulkan jadwal resmi untuk korpus fixture (`docs/stage-0/fixture-corpus-template.md`); catat sumber, lisensi, versi, checksum di `docs/SOURCES.md`; riset sumber teks Al-Qur'an untuk `ADR-0004` (tidak masuk 1.0) | Manusia |
+| **B. Laboratorium Perangkat** | Pengadaan dan pemeliharaan 5 perangkat uji awal (lalu 10–12 perangkat di pilot); pelaksanaan Spike A & Spike B | Manusia |
+| **C. Penemuan Pasar & Komunitas** | ≥ 15 wawancara terstruktur, ≥ 200 kode ulasan kritis, teardown pesaing, uji landing page & eksperimen niat bayar (`PRD.md` §16); publikasi panduan & Matriks OEM v0 sekitar Ramadan 2027 | Manusia |
+| **D. Tata Kelola** | Putuskan `ADR-0001` sampai `ADR-0007`; lisensi; nama produk; wilayah pilot Indonesia | Manusia |
 
 ---
 
@@ -87,152 +87,147 @@ Pilih **model spesifik berdasarkan data pasar lokal** (statistik Play Console, s
 
 Aturan tambahan: mayoritas perangkat kelas menengah ke bawah; minimal **dua versi Android berbeda** di seluruh lab; perangkat dibiarkan dengan pengaturan pabrik kecuali skenario menyatakan lain. Layanan perangkat awan dapat melengkapi uji singkat, tetapi **tidak menggantikan soak**, karena soak butuh perangkat fisik yang dipegang berhari-hari.
 
-### Gerbang GO/NO-GO (diputuskan manusia)
+### Gerbang G0 / GO-NO-GO (diputuskan manusia; `PRD.md` §3.2)
 
 **GO** hanya jika **semua** berikut benar:
-1. Ada **strategi izin alarm** yang **diterima Play Console** (atau jalur distribusi alternatif yang disetujui secara sadar) dan dapat dijelaskan secara jujur kepada pengguna.
-2. Pada **≥ 3 perangkat OEM agresif**, strategi terpilih mencapai **≥ 99%** keandalan (±5 detik) dalam **soak 7 hari**, dengan langkah penyiapan pengguna yang masuk akal (tidak lebih dari yang bisa dipandu wizard dalam ≤ 3 menit).
-3. Pemulaian layanan audio dari alarm **berfungsi** pada Android 14 dan versi terbaru yang diuji.
-4. Perilaku *force-stop* terverifikasi dan deteksi saat dibuka berikutnya berfungsi.
+1. Ada masalah berulang yang nyata dari wawancara penemuan (`PRD.md` §16 & §19 #1).
+2. Ada **jalur data lokal yang sah dan dapat dipelihara** untuk 3–5 wilayah pilot Indonesia, **atau** keputusan sadar untuk meluncurkan jadwal berlabel **"Dihitung"** (`ADR-0007`).
+3. Strategi izin alarm **diterima Play Console** (atau jalur distribusi yang disetujui) dan memenuhi kelayakan keandalan (`PRD.md` §12: gerbang publik **≥ 98%** penerimaan pemicu dan awal pemutaran audio terpisah pada perangkat yang dinyatakan; target internal **≥ 99,5%**), pemulaian audio di Android 14/15+ berfungsi, serta deteksi *force-stop* (`UNKNOWN_AFTER_OS_RESTRICTION`) terverifikasi (`ADR-0002`).
+4. **Spike B (`spikes/billing-manifest/`)** menghasilkan keputusan jalur privasi dan paywall (`ADR-0003`, `ADR-0005`).
 
-**NO-GO atau PIVOT:** jika kriteria 1 gagal, evaluasi strategi alternatif di ADR-002 (mis. `setAlarmClock`, distribusi di luar Play) dan kaji ulang posisi produk; jika kriteria 2 gagal walau semua strategi dicoba, wedge keandalan tidak terbukti dan PRD harus ditinjau ulang **sebelum** menulis modul lain.
+**NO-GO atau PIVOT:** ikuti kriteria berhenti dan berputar haluan pada `PRD.md` §19.
 
-**Keluaran wajib fase ini:** ADR-002 (status diajukan untuk diputuskan), Matriks OEM v0, dan laporan spike.
+**Keluaran wajib fase ini:** `ADR-0002`, `ADR-0003`, `ADR-0005`, `ADR-0006`, `ADR-0007` siap diputuskan; Matriks OEM v0; laporan Spike A & Spike B; log penemuan Stage 0.
 
-> **Pemanfaatan Ramadan 2027** (sekitar 8 Februari 2027, bergantung penetapan otoritas): hasil spike dan Matriks OEM v0 dapat diterbitkan sebagai panduan publik ("Adzan mati di HP kamu? Ini cara memperbaikinya per merek") untuk membangun audiens dan kontributor sebelum aplikasi ada. Rilis alpha sebelum Ramadan 2027 **bukan target** kecuali Phase 0 selesai dan Phase 2 hampir selesai pada akhir Januari. Jika tidak, lewati Ramadan 2027 dan jangan memaksakan.
+> **Pemanfaatan Ramadan 2027** (sekitar 8 Februari 2027, bergantung penetapan otoritas): hasil spike dan Matriks OEM v0 diterbitkan sebagai panduan publik ("Apakah notifikasi adzanku sudah benar?" per merek) untuk merekrut peserta beta. Alpha tidak dipaksakan sebelum Ramadan 2027 (`PRD.md` §15.4 & §17).
 
 ---
 
-## Phase 1: Bootstrap Repo & Gerbang Kepercayaan (1 sampai 2 minggu)
+## Phase 1: Bootstrap Repo Minimal & Gerbang Kepercayaan (1 minggu)
 
-**Syarat masuk:** Phase 0 = GO.
+**Syarat masuk:** Gerbang G0 = GO.
 
 ### Deliverables
-* `settings.gradle.kts`, `gradle/libs.versions.toml`, `build-logic` (convention plugins).
-* Kerangka modul kosong sesuai `docs/ARCHITECTURE.md` §2: `core/{contracts,domain,storage,verification}`, `feature/*` (tanpa `quran-reader`), `platform/{alarm-android,system-android}`, `app-android`.
-* Tugas Gradle kontrak: `verifyNoInternetPermission`, `verifyForbiddenDependencies`, `verifyModuleBoundaries`, `verifyNoNetworkApis`.
+* `settings.gradle.kts`, `gradle/libs.versions.toml`.
+* Struktur modul awal minimal sesuai `ADR-0006` & `docs/ARCHITECTURE.md` §2 (`prayer-domain` Pure Kotlin + `app` Android/Compose) — **tanpa modul kosong prematur**.
+* Tugas Gradle kontrak: `verifyNoInternetPermission` *(atau kebijakan izin sesuai `ADR-0003`)*, `verifyForbiddenDependencies`, `verifyModuleBoundaries`, `verifyNoNetworkApis`.
 * `gradle/verification-metadata.xml`, SBOM, generator SHA-256 artefak.
-* `docs/DEPENDENCIES.md`, `docs/SOURCES.md` (kerangka), `docs/adr/` dengan ADR-001 sampai ADR-005 (status ditandai jelas).
+* `docs/DEPENDENCIES.md`, `docs/SOURCES.md` (kerangka).
 * CI yang menjalankan semua tugas `verify*` pada setiap perubahan.
 * **Pondasi build yang dapat direproduksi** (versi alat dikunci; uji reproduksi pertama).
 
 ### Gerbang
-* `./gradlew assembleDebug` dan semua tugas `verify*` lulus pada kerangka kosong.
-* Uji negatif: menambahkan `INTERNET`, dependensi terlarang, atau impor lintas batas **membuat CI gagal**.
+* `./gradlew assembleDebug` dan semua tugas `verify*` lulus pada kerangka minimal.
+* Uji negatif: menambahkan izin terlarang, dependensi terlarang, atau impor `android.*` di `prayer-domain` **membuat CI gagal**.
 
 ---
 
-## Phase 2: `core:contracts` & `core:domain` (4 sampai 6 minggu)
+## Phase 2: `prayer-domain` (4 sampai 6 minggu)
 
 **Pemilik:** agen (kode dan tes) + manusia (sumber fixture dan tinjauan).
 
 ### Deliverables
-* **Kontrak:** `LocationBucket`, `CalculationPreset`, `PrayerTimesDay` (Imsak, Subuh, Terbit, Dhuha, Dzuhur, Ashar, Maghrib, Isya), `AlarmSlot`, `AlarmStatus`, `ClockProvider`, `TimeZoneProvider`, antarmuka platform (alarm, lokasi, sensor, intent pengaturan, SAF).
-* **Mesin waktu sholat:** preset Kemenag, JAKIM (terverifikasi), MWL, ISNA, Umm al-Qura, Karachi (standar); mazhab Asr; aturan lintang tinggi; *ihtiyati/offset*.
-* **Penyedia kalender Hijriah** per otoritas (antarmuka + implementasi awal), siap memuat data bertanda tangan.
+* **Kontrak & semantik sumber:** `LocationBucket`, `CalculationPreset`, `ScheduleSourceType` (`RESMI`/`MASJID`/`DIHITUNG`/`MANUAL`), `PrayerTimesDay` (Imsak, Subuh, Terbit, Dhuha, Dzuhur, Ashar, Maghrib, Isya), `AlarmSlot`, `AlarmStage` (6 status bertahap `PRD.md` M3), `ClockProvider`, `TimeZoneProvider`, antarmuka platform.
+* **Mesin waktu sholat:** profil hitung lokal (Kemenag, JAKIM, MWL, ISNA, Umm al-Qura, Karachi) — berlabel **"Dihitung"**, **bukan "Terverifikasi"** (`PRD.md` M2); mazhab Asr; aturan lintang tinggi; *ihtiyati/offset*.
+* **Penyedia kalender Hijriah** per otoritas (antarmuka + pemuat data bertanda tangan dengan label "perkiraan" vs "resmi").
 * **Kiblat:** sudut + implementasi WMM Pure Kotlin dengan masa berlaku koefisien tercatat.
-* **Fixture resmi (Jalur A):**
-  * Indonesia: **≥ 10 kota** mencakup WIB, WITA, WIT (mis. Jakarta, Medan, Surabaya, Makassar, Jayapura, Banda Aceh, Pontianak, Denpasar, Manado, Ambon).
-  * Malaysia: **≥ 6 kota** mencakup Semenanjung dan Borneo (mis. Kuala Lumpur, Johor Bahru, Kuching, Kota Kinabalu, George Town, Kota Bharu).
-  * Lintang tinggi: beberapa lokasi dengan sumber otoritatif setempat untuk menguji aturan lintang tinggi.
+* **Fixture resmi (Jalur A — bertahap sesuai pasar):**
+  * **Pra-beta (Pilot Indonesia):** 3 sampai 5 wilayah pilot Indonesia.
+  * **Pra-1.0 (Indonesia):** **≥ 10 kota** mencakup WIB, WITA, WIT.
+  * **Pra-rilis Malaysia:** **≥ 6 kota** mencakup Semenanjung dan Borneo + kebijakan pemetaan koordinat ke zona JAKIM.
   * Cakupan waktu: lintas bulan, tahun kabisat, pergantian tahun, dan DST untuk lokasi yang relevan.
-* **Kebijakan pemetaan koordinat ke zona JAKIM** ditetapkan dari hasil fixture dan didokumentasikan.
 
 ### Gerbang
-* Semua fixture di `commonTest` lulus dengan selisih **≤ 1 menit** terhadap jadwal resmi untuk preset terverifikasi. **Toleransi tidak dilonggarkan agar tes lulus.**
+* Paket sumber resmi (bila dipakai): 100% cocok persis setelah normalisasi (`PRD.md` §12).
+* Fixture hitung: memenuhi toleransi spesifik metode yang didokumentasikan (hipotesis awal ≤ 1 menit pada kota uji). **Toleransi tidak dilonggarkan agar tes lulus.**
 * Fixture WMM dan kiblat lulus terhadap data referensi.
-* `verifyModuleBoundaries` tetap hijau (tidak ada `android.*` di `core`).
+* `verifyModuleBoundaries` tetap hijau (tidak ada `android.*` di `prayer-domain`).
 * `docs/SOURCES.md` memuat sumber, lisensi, dan checksum setiap fixture.
-* Laporan akurasi (suite regresi) dapat diterbitkan.
 
 ---
 
-## Phase 3: `core:storage` & `core:verification` (2 sampai 3 minggu)
+## Phase 3: Penyimpanan Lokal & Verifikasi (`app/data`, `app/verification`) (2 sampai 3 minggu)
 
 ### Deliverables
-* **SQLDelight:** `Settings`, `AlarmState`, `AlarmLog`, `UserSnapshot` (sesuai `ARCHITECTURE.md` §7). **Tidak ada tabel cache jadwal.**
+* **Penyimpanan lokal (SQLDelight/Room/SQLite):** `Settings`, `AlarmState`, `AlarmLog`, `UserSnapshot` (sesuai `ARCHITECTURE.md` §7). **Tidak ada tabel cache hasil rumus jadwal.**
 * Konfigurasi driver Android: `WAL`, `foreign_keys = ON`, `synchronous = NORMAL`.
-* Ekspor/impor pengaturan sebagai JSON lokal (FR-9).
-* **Validator SHA-256** untuk aset audio impor; **verifikasi tanda tangan** untuk data kalender Hijriah (kunci publik tertanam).
+* Ekspor/impor pengaturan sebagai berkas lokal via SAF (`PRD.md` M10; enkripsi ditunda).
+* **Validator SHA-256** untuk aset audio impor; **verifikasi tanda tangan** untuk data kalender Hijriah dan paket jadwal resmi (kunci publik tertanam).
 * Kebijakan retensi `AlarmLog`.
 
 ### Gerbang
 * Tes migrasi skema dan *round-trip* ekspor/impor lulus 100%.
-* Berkas audio korup atau bertanda tangan salah **terdeteksi sebelum dipakai** dan memicu status eksplisit tanpa *crash*.
-* Tidak ada jaringan di modul ini (`verifyNoNetworkApis`).
+* Berkas audio/paket korup atau bertanda tangan salah **terdeteksi sebelum dipakai** dan memicu status eksplisit tanpa *crash*.
+* Tidak ada jaringan pada alur ini (`verifyNoNetworkApis`).
 
 ---
 
-## Phase 4: `platform/*` & Diagnostik OEM, versi produksi (4 sampai 6 minggu)
+## Phase 4: Lapisan Platform & Diagnostik OEM (versi produksi) (4 sampai 6 minggu)
 
-**Syarat masuk:** ADR-002 berstatus *Accepted* (diputuskan manusia setelah Phase 0).
+**Syarat masuk:** `ADR-0002` berstatus *Accepted* (diputuskan manusia setelah Phase 0).
 
 ### Deliverables
-* `platform/alarm-android`: penjadwalan sesuai ADR-002, rekonsiliasi saat boot/perubahan waktu/perubahan zona/perubahan status izin/aplikasi dibuka; `ForegroundService` dengan *Audio Focus*; *fallback tone* + notifikasi persisten; pencatatan `AlarmLog`; deteksi kejadian *force-stop* saat dibuka berikutnya.
-* `platform/system-android`: lokasi kasar sekali ambil (tanpa Google Play Services), sensor kompas, *deep link* ke pengaturan sistem, SAF.
-* `feature/oem-diagnostics`: evaluasi izin, notifikasi, optimasi baterai, wizard per vendor berbasis Matriks OEM; "Uji adzan sekarang"; **ekspor paket diagnostik** (tanpa lokasi atau pengenal perangkat).
+* Penjadwalan alarm sesuai `ADR-0002`, rekonsiliasi saat boot/perubahan waktu/perubahan zona/perubahan status izin/aplikasi dibuka; `ForegroundService` khusus saat pemicu dengan *Audio Focus*; *fallback tone* + notifikasi; pencatatan 6-status `AlarmLog`; deteksi `UNKNOWN_AFTER_OS_RESTRICTION` saat dibuka berikutnya.
+* Lokasi kasar sekali ambil (tanpa Google Play Services), sensor kompas, *deep link* ke pengaturan sistem, SAF.
+* Diagnostik OEM (`PRD.md` M4): evaluasi izin, notifikasi, optimasi baterai (dengan tingkat keyakinan; status tidak diketahui tidak pernah dilabeli "sehat"), panduan per vendor berbasis Matriks OEM; "Uji adzan sekarang"; **ekspor paket diagnostik** (tanpa lokasi atau pengenal perangkat).
 * Skenario uji tertulis dan templat hasil di `docs/oem-matrix/`.
 
 ### Gerbang (diisi oleh manusia pada perangkat fisik)
-* **Soak 14 hari**, **≥ 4 perangkat OEM agresif**, **≥ 99,5%** adzan terpicu dalam ±5 detik, mencakup reboot, Doze, dan geser dari recents.
-* Skenario: file audio hilang atau korup → fallback tanpa *crash*; peringatan optimasi baterai muncul dengan benar; perubahan zona waktu → penjadwalan ulang benar.
+* **Soak 14 hari**, perangkat lab & pilot (`PRD.md` §12.1): penerimaan pemicu dan awal pemutaran audio terpisah memenuhi **gerbang publik ≥ 98%** (target internal **≥ 99,5%**), mencakup reboot, Doze, dan geser dari recents.
+* Skenario: file audio hilang/korup → fallback tanpa *crash*; peringatan izin/baterai tampil jujur; perubahan zona waktu → penjadwalan ulang benar.
 * Matriks OEM diperbarui dengan hasil nyata.
 
 **Catatan untuk agen:** agen menulis kode dan skenario uji, tetapi **tidak boleh menyatakan fase ini lulus**. Hasil lab diisi manusia (`AGENTS.md` §3).
 
 ---
 
-## Phase 5: `app-android` UI & Alpha Tertutup (4 sampai 6 minggu)
+## Phase 5: UI Compose & Alpha Tertutup Indonesia (4 sampai 6 minggu)
 
 ### Deliverables
-* **Empat layar inti Compose:** **Jadwal & Adzan**, **Kiblat**, **Kesehatan Adzan**, **Privasi & Bukti** (Trust Center).
-* **Widget layar utama** dan notifikasi persisten opsional (FR-6).
-* **Mode Ramadan:** alarm sahur/imsak dan hitung mundur iftar.
-* **Kalender Hijriah resmi** dengan pilihan otoritas dan label perkiraan vs resmi (FR-7).
-* **Onboarding "Pindah dalam 60 Detik"** termasuk daftar periksa pindahan dan wizard OEM (FR-8).
-* Lokalisasi Bahasa Indonesia, Melayu, Inggris; aksesibilitas dasar (skala font, TalkBack).
-* Halaman Data Safety yang jujur dan sederhana (disiapkan untuk Play).
+* **Layar inti Compose:** Jadwal & Sumber (`M2`), Kiblat (`M5`), Diagnostik Kesiapan Adzan (`M4`), Trust Center (`M7`).
+* **Widget layar utama** (`M6`; tanpa layanan latar depan persisten demi hitung mundur).
+* **Mode Ramadan dasar & Hijriah (`M9`):** alarm sahur/imsak, hitung mundur iftar, pilihan otoritas Hijriah dengan label "perkiraan" vs "resmi".
+* **Onboarding & beralih dari aplikasi lain (`M8`):** target setup **< 2 menit**, perbandingan berdampingan dengan referensi lokal, dan daftar periksa mematikan notifikasi aplikasi lama.
+* Lokalisasi Bahasa Indonesia (lalu Melayu & Inggris); aksesibilitas dasar (skala font, TalkBack).
+* Halaman Data Safety yang jujur (disiapkan untuk Play).
 
 ### Gerbang
-* Semua kriteria penerimaan FR-1 sampai FR-9 di PRD diverifikasi (dengan bukti: tes, log lab, tangkapan layar).
-* *Merged manifest* tanpa `INTERNET`, `ACCESS_NETWORK_STATE`, `AD_ID`.
-* Onboarding dari awal hingga "adzan sehat" ≤ 3 menit pada perangkat lab (diukur oleh manusia).
-* **Alpha tertutup siap:** 50 sampai 200 penguji dari komunitas OEM (rekrutmen via Jalur C).
+* Semua kriteria penerimaan `M1`–`M10` di `PRD.md` diverifikasi (tes, log lab, tangkapan layar).
+* *Merged manifest* sesuai `ADR-0003` dan bebas `AD_ID`.
+* Uji kegunaan onboarding: **≥ 80%** peserta selesai **< 2 menit** tanpa bantuan (`PRD.md` M8).
+* **Alpha tertutup Indonesia siap:** 50 sampai 200 peserta di 3–5 wilayah pilot (`PRD.md` §17).
 
 ---
 
 ## Phase 6: Beta Terbuka & Matriks OEM Publik (6 sampai 8 minggu)
 
 ### Deliverables
-* Distribusi beta: F-Droid/IzzyOnDroid, GitHub, dan uji terbuka Play (sesuai keputusan ADR-005 dan kebijakan).
-* **Matriks OEM publik** (`docs/oem-matrix/`) dan situs statis panduan per merek (Bahasa Indonesia dan Melayu).
+* Distribusi beta sesuai keputusan `ADR-0005` dan kebijakan kanal.
+* **Matriks OEM publik** (`docs/oem-matrix/`) dan panduan per merek ("Apakah notifikasi adzanku sudah benar?").
 * Saluran kontribusi paket diagnostik sukarela; proses peninjauan kontribusi.
-* Laporan keandalan dan akurasi publik per rilis beta.
-* Pendekatan institusi (masjid, lembaga) untuk pilot dan dukungan.
+* Laporan keandalan, akurasi, dan privasi publik per rilis beta.
+* Pendekatan institusi/masjid untuk pilot dan dukungan.
 
 ### Gerbang
-* ≥ 90% kohort beta mencapai "adzan sehat" dalam ≤ 3 menit.
-* Keandalan dari lab dan kohort sukarela konsisten dengan target (≥ 99,5% di lab).
-* Matriks OEM mencakup ≥ **30 kombinasi perangkat/OS** dan ≥ **20 kontributor** (target 1.0, boleh tercapai sepanjang fase 6 sampai 7).
-* Tidak ada isu kepercayaan terbuka (kebocoran izin, dependensi terlarang) pada rilis beta.
+* Penerimaan pemicu & awal audio memenuhi **gerbang publik ≥ 98%** pada matriks perangkat yang dinyatakan (target internal ≥ 99,5% di lab).
+* Tidak ada isu kepercayaan terbuka (kebocoran izin, dependensi terlarang, klaim sumber tak berizin) pada rilis beta.
+* Aktivasi, retensi D30 (≥ 25%), dan penggantian aplikasi utama (≥ 40%) memenuhi ambang `PRD.md` §12.
 
 ---
 
 ## Phase 7: Audit, Build Terverifikasi & Rilis 1.0 (4 sampai 6 minggu)
 
 ### Deliverables
-* **Audit independen** (cakupan dan penyedia diputuskan manusia).
+* **Audit independen** (cakupan dan penyedia diputuskan manusia) + packet capture alur inti.
 * **Build dapat direproduksi** dengan instruksi verifikasi publik; SBOM dan checksum setiap rilis.
-* Pindaian tracker publik dan hasil packet capture alur inti sebagai bukti tambahan.
-* Rilis 1.0 di Play (dan kanal lain) dengan halaman toko jujur dan terukur.
+* Pindaian tracker publik sebagai bukti tambahan.
+* Rilis **1.0 publik** (Q3–Q4 2027) sebelum kampanye utama **Ramadan 1449** (akhir Jan 2028), diikuti ekspansi Malaysia (≥ 6 kota) sesuai kesiapan sumber JAKIM.
 * Laporan akurasi dan keandalan 1.0; matriks OEM terbit.
-* Keputusan lisensi sumber terbuka `core` diterapkan.
 
-### Gerbang 1.0 (selaras PRD §10.2)
-* Audit independen selesai tanpa temuan kritis terbuka.
-* Build dapat direproduksi oleh pihak ketiga.
-* Pindaian tracker bersih; tidak ada izin jaringan.
-* Matriks OEM dan suite akurasi dipublikasikan.
+### Gerbang 1.0 (selaras `PRD.md` §12.2 & §22)
+* Audit independen & audit nol lalu lintas eksternal pada alur inti lulus tanpa temuan kritis.
+* Build dapat direproduksi oleh pihak ketiga; SBOM, manifest, dan checksum tersedia.
+* Seluruh kriteria "Definisi MVP Selesai" (`PRD.md` §22) terpenuhi.
 
 ---
 
