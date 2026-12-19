@@ -1,0 +1,16 @@
+# prayer-engine — Trusted Prayer Companion (Android)
+
+Aplikasi Android jadwal sholat, adzan, dan kiblat yang tepercaya (dimulai dari 3–5 wilayah pilot di Indonesia, lalu Malaysia).
+
+**Status saat ini: Stage 0 (Penemuan & Spike Teknis — pra-G0).** Kode produksi belum dimulai sampai pemilik produk menyatakan **Gerbang G0** lulus (`docs/PRD.md` §3.2).
+
+## Peta Dokumen & Artefak
+
+* `CLAUDE.md` & `AGENTS.md` — kontrak kerja agen & guardrail proyek
+* `docs/HANDOVER.md` — peta dokumen, keputusan, batas wewenang, dan urutan tugas
+* `docs/PRD.md` — otoritas produk saat ini (PRD 2.1)
+* `docs/ARCHITECTURE.md` & `docs/ROADMAP.md` — arsitektur dan peta jalan (usulan penyelarasan terhadap PRD 2.1 ada di `docs/PATCH-PROPOSALS.md`, belum diterapkan)
+* `docs/adr/` — Architecture Decision Records (`0001`–`0007`; belum ada yang *Accepted*)
+* `docs/stage-0/` — bahan dukungan penemuan pasar (panduan wawancara, lembar kode ulasan, templat teardown, templat korpus fixture)
+* `spikes/billing-manifest/` — **Spike B** (sekali pakai): audit *merged manifest* & dependensi Play Billing `9.2.1` + daftar periksa uji fisik (`REPORT.md`, `TEST-CHECKLIST.md`)
+* `spikes/alarm-spike/` — **Spike A** (sekali pakai): aplikasi uji 4 varian alarm (`V1`–`V4`, tanpa `INTERNET`), nada sintetis, ekspor log CSV/JSON, serta lembar skenario matriks Phase 0 (`SCENARIOS-AND-SHEET.md`, `REPORT.md`)
