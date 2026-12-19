@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Sengaja TIDAK mendeklarasikan INTERNET atau ACCESS_NETWORK_STATE.
+         Tujuan Spike B: memeriksa apa yang disuntikkan Play Billing Library ke merged manifest rilis. -->
+
+    <application
+        android:allowBackup="false"
+        android:label="Billing Manifest Spike">
+
+        <activity
+            android:name=".BillingSpikeActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
