@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Proposed** |
+| **Status** | **Accepted** (2026-12-19) |
 | **Tanggal** | 2026-12-19 |
 | **Pemutus** | Pemilik produk (manusia) |
 | **Terkait** | `docs/PRD.md` §10.1–10.2; `docs/ARCHITECTURE.md` §2–3; `AGENTS.md` §1, G3; `docs/ROADMAP.md` Phase 1 |
@@ -25,11 +25,11 @@ Di sisi lain, manfaat inti yang sebelumnya diharapkan dari KMP — yaitu **logik
 
 | Opsi | Deskripsi | Kelebihan | Kekurangan |
 |---|---|---|---|
-| **A. Native Android Kotlin + Compose dulu, struktur modul minimal** (usulan) | Modul `prayer-domain` (**Pure Kotlin JVM**, nol impor `android.*`/`androidx.*`) + modul `app` (Android/Compose, alarm, penyimpanan lokal, diagnostik terorganisir per paket). Modul tambahan hanya dipecah bila ada kode nyata dan batas kepemilikan jelas. | Setup dan build cepat; ekosistem pustaka JVM/Android matang (termasuk kripto JDK standar `MessageDigest`/Ed25519 tanpa cari pustaka KMP baru); domain tetap 100% terisolasi & mudah di-migrate ke KMP kelak; cocok untuk 1 engineer paruh waktu. | Perlu langkah migrasi ke KMP jika dan hanya jika iOS disetujui di masa depan; perlu disiplin CI agar `prayer-domain` tidak bocor ke API spesifik JDK yang sulit dipindahkan (mis. gunakan `Clock`/`TimeZone` yang diinjeksi). |
+| **A. Native Android Kotlin + Compose dulu, struktur modul minimal** (diterima) | Modul `prayer-domain` (**Pure Kotlin JVM**, nol impor `android.*`/`androidx.*`) + modul `app` (Android/Compose, alarm, penyimpanan lokal, diagnostik terorganisir per paket). Modul tambahan hanya dipecah bila ada kode nyata dan batas kepemilikan jelas. | Setup dan build cepat; ekosistem pustaka JVM/Android matang (termasuk kripto JDK standar `MessageDigest`/Ed25519 tanpa cari pustaka KMP baru); domain tetap 100% terisolasi & mudah di-migrate ke KMP kelak; cocok untuk 1 engineer paruh waktu. | Perlu langkah migrasi ke KMP jika dan hanya jika iOS disetujui di masa depan; perlu disiplin CI agar `prayer-domain` tidak bocor ke API spesifik JDK yang sulit dipindahkan (mis. gunakan `Clock`/`TimeZone` yang diinjeksi). |
 | **B. KMP penuh sejak Phase 1 dengan topologi 11 modul** (rancangan lama) | `core/{contracts,domain,storage,verification}` (KMP + SQLDelight), `feature/*`, `platform/*`, `app-android`. | Siap secara struktural untuk target iOS sejak hari pertama; batas modul keras di level Gradle. | Overhead konfigurasi KMP, `expect/actual` kripto, dan 11 modul kosong di awal; memperlambat iterasi sebelum PMF terbukti. |
 | **C. Single-module monolith (`app` saja)** | Seluruh kode (domain + Android) dalam satu modul Gradle. | Paling cepat di awal. | Sulit menegakkan isolasi Pure Kotlin tanpa `android.*`; tes unit domain rentan tercampur dependensi Android. |
 
-## Keputusan (usulan)
+## Keputusan
 
 Pilih **Opsi A**:
 

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Proposed |
-| **Tanggal** | 2026-12-18 |
+| **Status** | **Accepted** (2026-12-19) |
+| **Tanggal** | 2026-12-18 (diterima 2026-12-19) |
 | **Pemutus** | Pemilik produk (manusia) |
 | **Terkait** | PRD M2, §9.4; Arsitektur §1.3, §3, §7; AGENTS G7; `ADR-0007` |
 
@@ -20,10 +20,10 @@ Cache menambah: skema dan migrasi, logika *eviction* dan *refill*, kelas bug "ca
 | Opsi | Kelebihan | Kekurangan |
 |---|---|---|
 | **A. Cache SQLite 30 hari** (PRD 1.0) | Pembacaan murah; terasa "offline-first" | Kompleksitas, bug cache basi, migrasi, tidak menambah keandalan |
-| **B. Hitung saat dibutuhkan** (usulan) | Satu sumber kebenaran; tanpa migrasi data jadwal; tes lebih sederhana | Perlu bukti kinerja di perangkat lemah; widget dan alarm menghitung berulang |
+| **B. Hitung saat dibutuhkan** (diterima) | Satu sumber kebenaran; tanpa migrasi data jadwal; tes lebih sederhana | Perlu bukti kinerja di perangkat lemah; widget dan alarm menghitung berulang |
 | **C. Hibrida: pra-hitung di memori** untuk jendela dekat | Kinerja baik tanpa persistensi | Kompleksitas menengah; hanya perlu bila B terbukti lambat |
 
-## Keputusan (usulan)
+## Keputusan
 
 Pilih **B**. Domain menghitung jadwal hasil rumus langsung dari parameter. SQLite tidak menyimpan cache hasil perhitungan rumus. Tabel yang disimpan hanya `Settings`, `AlarmState`, `AlarmLog`, dan `UserSnapshot` (Arsitektur §7).
 

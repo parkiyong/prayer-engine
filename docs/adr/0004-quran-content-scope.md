@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | **Pending** (bergantung pada lisensi dan tinjauan; MVP/1.0 tanpa mushaf) |
-| **Tanggal** | 2026-12-18 |
+| **Status** | **Accepted — Opsi A untuk MVP/1.0** (2026-12-19; rilis v1.1 Opsi B tetap menunggu gerbang lisensi & tinjauan) |
+| **Tanggal** | 2026-12-18 (diterima 2026-12-19) |
 | **Pemutus** | Pemilik produk (manusia) |
 | **Terkait** | PRD §3.1 (Stage 2), §6 #6, §7.3, §14.1; Arsitektur §9; AGENTS G6; Roadmap "Setelah 1.0" |
 
@@ -17,14 +17,14 @@ Tetapi untuk mengalahkan Muslim Pro dalam jangka panjang, pengguna akan mencari 
 
 | Opsi | Deskripsi | Risiko |
 |---|---|---|
-| **A** | Tanpa mushaf di 1.0 | Pengguna yang butuh mushaf tetap memakai aplikasi lain |
+| **A** | Tanpa mushaf di 1.0 (**diterima untuk MVP/1.0**) | Pengguna yang butuh mushaf tetap memakai aplikasi lain |
 | **B** | Mushaf **teks saja** (Arab + terjemahan dasar) dari sumber berlisensi, rilis v1.1 | Lisensi, akurasi, rendering huruf; ukuran APK |
 | **C** | Mushaf penuh dengan tata letak halaman, font khusus, dan audio murottal | Risiko lisensi dan biaya paling tinggi; di luar wedge |
 
-## Keputusan (usulan bersyarat)
+## Keputusan
 
-* **1.0 menggunakan Opsi A.** Tidak ada teks Al-Qur'an, terjemahan, atau murottal di 1.0.
-* **v1.1 dapat menggunakan Opsi B**, hanya jika **semua gerbang** berikut lulus dan dicatat di ADR ini:
+* **MVP / 1.0 menggunakan Opsi A.** Tidak ada teks Al-Qur'an, terjemahan, atau murottal di MVP / 1.0.
+* **v1.1 dapat menggunakan Opsi B** (Stage 2), hanya jika **semua gerbang** berikut lulus dan dicatat di ADR ini:
   1. **Lisensi terdokumentasi** untuk teks Arab, redistribusi, kebolehan modifikasi, kewajiban atribusi, dan penggunaan komersial (penting karena paywall; lihat ADR-0005). Dicatat di `docs/SOURCES.md`.
   2. **Integritas teks:** *checksum* terhadap sumber kanonik; tes otomatis terhadap struktur (jumlah surah dan ayat sesuai penomoran riwayat yang dipakai); verifikasi pada impor/bundle.
   3. **Tinjauan oleh orang yang berkompeten**, dengan catatan siapa, kapan, dan apa yang diperiksa.

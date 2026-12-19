@@ -54,14 +54,14 @@ Larangan lintas modul yang berlaku sampai `ADR-0003` diputuskan: **tidak ada mod
 
 ---
 
-## 4. Kebijakan Jaringan
+## 4. Kebijakan Jaringan (`ADR-0003` Accepted — Opsi D)
 
-* Status deklarasi izin `INTERNET` dan jalur pembaruan paket data mengikuti keputusan **`ADR-0003`** (saat ini **Pending** Spike B).
-* Sampai `ADR-0003` diputuskan, `INTERNET` dan `ACCESS_NETWORK_STATE` tidak dideklarasikan di manifest produksi, dan aset tambahan (audio adzan/murottal, data kalender Hijriah resmi, paket jadwal) masuk lewat **impor berkas** (SAF atau intent berbagi dari peramban/berkas), lalu melewati verifikasi:
+* Klaim "tanpa izin `INTERNET` di Play Store" dilepas. Izin `INTERNET` / `ACCESS_NETWORK_STATE` hanya boleh hadir pada manifest produksi jika dibawa secara sah oleh mekanisme pembayaran toko (`ADR-0005`) atau pembaruan paket data yang dimulai pengguna (`ADR-0007`), bukan oleh alur inti.
+* **Alur sholat inti wajib nol lalu lintas eksternal** (dibuktikan *packet capture* pada instalasi bersih dan hangat).
+* Aset tambahan (audio adzan/murottal, data kalender Hijriah resmi, paket jadwal) mendukung **impor berkas** (SAF atau intent berbagi) dengan verifikasi:
   1. cek SHA-256 terhadap manifest aset;
   2. untuk data kalender/jadwal resmi: verifikasi tanda tangan dengan kunci publik yang tertanam di aplikasi;
   3. tolak dan laporkan melalui status eksplisit bila gagal.
-* Pembaruan data mengikuti rilis aplikasi, impor berkas bertanda tangan, atau jalur yang disetujui di `ADR-0003`/`ADR-0007`. Apa pun hasil `ADR-0003`, alur sholat inti wajib **nol lalu lintas eksternal**.
 
 ---
 
@@ -133,12 +133,12 @@ Semua sumber data dan konten dicatat di `docs/SOURCES.md` dengan: asal, lisensi,
 
 | ADR | Judul | Status |
 |---|---|---|
-| ADR-0001 | Tidak ada cache jadwal sholat; hitung saat dibutuhkan | **Proposed** |
+| ADR-0001 | Tidak ada cache jadwal sholat; hitung saat dibutuhkan | **Accepted** (2026-12-19) |
 | ADR-0002 | Strategi izin *exact alarm*, stream audio, dan DND | **Pending** (hasil Phase 0 spike) |
-| ADR-0003 | Izin `INTERNET`, impor aset via berkas, dan kaitannya dengan paywall | **Pending** (Spike B) |
-| ADR-0004 | Cakupan konten mushaf dan lisensi sumber | **Pending** |
+| ADR-0003 | Izin `INTERNET`, impor aset via berkas, dan kaitannya dengan paywall | **Accepted — Opsi D** (2026-12-19) |
+| ADR-0004 | Cakupan konten mushaf dan lisensi sumber | **Accepted — Opsi A (MVP/1.0)** (v1.1 tetap *Pending*) |
 | ADR-0005 | Model monetisasi (termasuk keputusan Play Billing) | **Pending** |
-| ADR-0006 | Strategi stack (native-first vs KMP) dan struktur modul awal minimal | **Proposed** |
+| ADR-0006 | Strategi stack (native-first vs KMP) dan struktur modul awal minimal | **Accepted** (2026-12-19) |
 | ADR-0007 | Hierarki sumber data jadwal, presedensi, pelabelan, dan jalur akses resmi | **Pending** |
 
 Hanya manusia yang mengubah status ADR menjadi *Accepted*. Hingga itu terjadi, agen memperlakukan isi ADR sebagai usulan yang harus diikuti dalam rancangan, tetapi tidak sebagai dasar untuk menambah izin atau dependensi baru.
